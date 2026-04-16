@@ -14,5 +14,6 @@
       "name": "JavaSE-21",
       "path": "C:\\Users\\Baru\\Opt\\jdk-21"
     }
-  ]
+  ],
+  "java.compile.nullAnalysis.mode": "automatic"
 }
