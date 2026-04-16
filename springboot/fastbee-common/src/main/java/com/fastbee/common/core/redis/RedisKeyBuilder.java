@@ -96,4 +96,18 @@ public class RedisKeyBuilder {
         return FastBeeConstant.REDIS.DEVICE_MSG + serialNumber;
     }
 
+    /**
+     * 告警规则缓存key
+     */
+    public static String buildAlertRuleCacheKey(Long deviceId, Long productId){
+        return FastBeeConstant.REDIS.ALERT_RULE + "device:" + deviceId + ":product:" + productId;
+    }
+
+    /**
+     * 产品维度告警规则缓存key
+     */
+    public static String buildAlertRuleCacheKey(Long productId){
+        return FastBeeConstant.REDIS.ALERT_RULE + "product:" + productId;
+    }
+
 }
