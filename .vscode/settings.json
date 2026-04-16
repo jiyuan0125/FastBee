@@ -1,0 +1,18 @@
+{
+  "java.home": "C:\\Users\\Baru\\Opt\\jdk-8",
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-1.8",
+      "path": "C:\\Users\\Baru\\Opt\\jdk-8",
+      "default": true
+    },
+    {
+      "name": "JavaSE-17",
+      "path": "C:\\Users\\Baru\\Opt\\jdk-17"
+    },
+    {
+      "name": "JavaSE-21",
+      "path": "C:\\Users\\Baru\\Opt\\jdk-21"
+    }
+  ]
+}
