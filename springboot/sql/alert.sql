@@ -1,0 +1,52 @@
+-- 告警规则表
+CREATE TABLE `iot_alert_rule` (
+  `rule_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '规则ID',
+  `device_id` bigint(20) DEFAULT NULL COMMENT '设备ID（可选，为空则按产品维度匹配）',
+  `device_name` varchar(255) DEFAULT NULL COMMENT '设备名称',
+  `product_id` bigint(20) DEFAULT NULL COMMENT '产品ID',
+  `product_name` varchar(255) DEFAULT NULL COMMENT '产品名称',
+  `identifier` varchar(255) NOT NULL COMMENT '物模型属性标识符',
+  `operator` varchar(20) NOT NULL COMMENT '比较运算符（大于/小于/等于/介于）',
+  `threshold` varchar(255) NOT NULL COMMENT '阈值',
+  `level` varchar(20) NOT NULL COMMENT '告警级别（info/warning/critical）',
+  `enable` int(11) NOT NULL DEFAULT 1 COMMENT '是否启用',
+  `message_template` varchar(500) DEFAULT NULL COMMENT '告警消息模板',
+  `del_flag` char(1) DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
+  `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`rule_id`),
+  KEY `idx_device_id` (`device_id`),
+  KEY `idx_product_id` (`product_id`),
+  KEY `idx_identifier` (`identifier`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='告警规则表';
+
+-- 告警记录表
+CREATE TABLE `iot_alert_log` (
+  `alert_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '告警ID',
+  `device_id` bigint(20) NOT NULL COMMENT '设备ID',
+  `device_name` varchar(255) NOT NULL COMMENT '设备名称',
+  `rule_id` bigint(20) NOT NULL COMMENT '规则ID',
+  `rule_name` varchar(255) NOT NULL COMMENT '规则名称',
+  `trigger_value` varchar(255) NOT NULL COMMENT '触发值',
+  `level` varchar(20) NOT NULL COMMENT '告警级别（info/warning/critical）',
+  `alert_time` datetime NOT NULL COMMENT '告警时间',
+  `confirm_status` int(11) NOT NULL DEFAULT 0 COMMENT '确认状态（0-未确认，1-已确认）',
+  `confirm_user` varchar(64) DEFAULT NULL COMMENT '确认人',
+  `confirm_time` datetime DEFAULT NULL COMMENT '确认时间',
+  `alert_message` varchar(500) NOT NULL COMMENT '告警消息',
+  `del_flag` char(1) DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
+  `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`alert_id`),
+  KEY `idx_device_id` (`device_id`),
+  KEY `idx_rule_id` (`rule_id`),
+  KEY `idx_level` (`level`),
+  KEY `idx_alert_time` (`alert_time`),
+  KEY `idx_confirm_status` (`confirm_status`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='告警记录表';
