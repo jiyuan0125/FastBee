@@ -37,17 +37,13 @@ public interface AlertLogMapper
      * @param level 告警级别
      * @param startTime 开始时间
      * @param endTime 结束时间
-     * @param pageNum 页码
-     * @param pageSize 每页数量
      * @return 告警记录集合
      */
     public List<AlertLog> selectAlertLogsByCondition(
         @Param("deviceId") Long deviceId,
         @Param("level") String level,
         @Param("startTime") Date startTime,
-        @Param("endTime") Date endTime,
-        @Param("pageNum") Integer pageNum,
-        @Param("pageSize") Integer pageSize
+        @Param("endTime") Date endTime
     );
 
     /**

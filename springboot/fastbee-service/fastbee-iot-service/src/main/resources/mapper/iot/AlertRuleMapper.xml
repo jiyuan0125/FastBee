@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fastbee.iot.mapper.AlertRuleMapper">
+
+    <resultMap type="com.fastbee.iot.domain.AlertRule" id="AlertRuleResult">
+        <result property="ruleId"    column="rule_id"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceNum"    column="device_num"    />
+        <result property="productId"    column="product_id"    />
+        <result property="propertyId"    column="property_id"    />
+        <result property="operator"    column="operator"    />
+        <result property="threshold1"    column="threshold1"    />
+        <result property="threshold2"    column="threshold2"    />
+        <result property="level"    column="level"    />
+        <result property="enable"    column="enable"    />
+        <result property="messageTemplate"    column="message_template"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectAlertRuleVo">
+        select rule_id, device_id, device_num, product_id, property_id, operator, threshold1, threshold2, level, enable, message_template, create_time, update_time from iot_alert_rule
+    </sql>
+
+    <select id="selectAlertRuleByRuleId" parameterType="Long" resultMap="AlertRuleResult">
+        <include refid="selectAlertRuleVo"/>
+        where rule_id = #{ruleId}
+    </select>
+
+    <select id="selectAlertRuleList" parameterType="com.fastbee.iot.domain.AlertRule" resultMap="AlertRuleResult">
+        <include refid="selectAlertRuleVo"/>
+        <where>
+            <if test="deviceId != null"> and device_id = #{deviceId}</if>
+            <if test="productId != null"> and product_id = #{productId}</if>
+            <if test="propertyId != null and propertyId != ''"> and property_id = #{propertyId}</if>
+            <if test="operator != null and operator != ''"> and operator = #{operator}</if>
+            <if test="level != null and level != ''"> and level = #{level}</if>
+            <if test="enable != null"> and enable = #{enable}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectEnabledAlertRules" parameterType="java.util.Map" resultMap="AlertRuleResult">
+        <include refid="selectAlertRuleVo"/>
+        <where>
+            enable = 1
+            <if test="deviceId != null"> and (device_id = #{deviceId} or device_id is null)</if>
+            <if test="productId != null"> and product_id = #{productId}</if>
+        </where>
+    </select>
+
+    <insert id="insertAlertRule" parameterType="com.fastbee.iot.domain.AlertRule" useGeneratedKeys="true" keyProperty="ruleId">
+        insert into iot_alert_rule
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deviceId != null">device_id,</if>
+            <if test="deviceNum != null and deviceNum != ''">device_num,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="propertyId != null and propertyId != ''">property_id,</if>
+            <if test="operator != null and operator != ''">operator,</if>
+            <if test="threshold1 != null and threshold1 != ''">threshold1,</if>
+            <if test="threshold2 != null and threshold2 != ''">threshold2,</if>
+            <if test="level != null and level != ''">level,</if>
+            <if test="enable != null">enable,</if>
+            <if test="messageTemplate != null and messageTemplate != ''">message_template,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceNum != null and deviceNum != ''">#{deviceNum},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="propertyId != null and propertyId != ''">#{propertyId},</if>
+            <if test="operator != null and operator != ''">#{operator},</if>
+            <if test="threshold1 != null and threshold1 != ''">#{threshold1},</if>
+            <if test="threshold2 != null and threshold2 != ''">#{threshold2},</if>
+            <if test="level != null and level != ''">#{level},</if>
+            <if test="enable != null">#{enable},</if>
+            <if test="messageTemplate != null and messageTemplate != ''">#{messageTemplate},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateAlertRule" parameterType="com.fastbee.iot.domain.AlertRule">
+        update iot_alert_rule
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceNum != null and deviceNum != ''">device_num = #{deviceNum},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="propertyId != null and propertyId != ''">property_id = #{propertyId},</if>
+            <if test="operator != null and operator != ''">operator = #{operator},</if>
+            <if test="threshold1 != null and threshold1 != ''">threshold1 = #{threshold1},</if>
+            <if test="threshold2 != null and threshold2 != ''">threshold2 = #{threshold2},</if>
+            <if test="level != null and level != ''">level = #{level},</if>
+            <if test="enable != null">enable = #{enable},</if>
+            <if test="messageTemplate != null and messageTemplate != ''">message_template = #{messageTemplate},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where rule_id = #{ruleId}
+    </update>
+
+    <delete id="deleteAlertRuleByRuleId" parameterType="Long">
+        delete from iot_alert_rule where rule_id = #{ruleId}
+    </delete>
+
+    <delete id="deleteAlertRuleByRuleIds" parameterType="String">
+        delete from iot_alert_rule where rule_id in
+        <foreach item="ruleId" collection="array" open="(" separator="," close=")">
+            #{ruleId}
+        </foreach>
+    </delete>
+
+</mapper>

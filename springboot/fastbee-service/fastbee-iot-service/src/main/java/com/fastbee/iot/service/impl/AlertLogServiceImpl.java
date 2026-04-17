@@ -52,8 +52,6 @@ public class AlertLogServiceImpl implements IAlertLogService
      * @param level 告警级别
      * @param startTime 开始时间
      * @param endTime 结束时间
-     * @param pageNum 页码
-     * @param pageSize 每页数量
      * @return 告警记录集合
      */
     @Override
@@ -61,12 +59,10 @@ public class AlertLogServiceImpl implements IAlertLogService
         Long deviceId,
         String level,
         Date startTime,
-        Date endTime,
-        Integer pageNum,
-        Integer pageSize
+        Date endTime
     )
     {
-        return alertLogMapper.selectAlertLogsByCondition(deviceId, level, startTime, endTime, pageNum, pageSize);
+        return alertLogMapper.selectAlertLogsByCondition(deviceId, level, startTime, endTime);
     }
 
     /**

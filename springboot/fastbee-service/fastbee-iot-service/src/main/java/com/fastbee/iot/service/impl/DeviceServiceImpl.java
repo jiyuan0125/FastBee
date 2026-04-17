@@ -40,6 +40,8 @@ import com.fastbee.iot.service.*;
 import com.fastbee.iot.service.cache.IDeviceCache;
 import com.fastbee.iot.tsdb.service.ILogService;
 import com.fastbee.system.service.ISysUserService;
+import com.yomahub.liteflow.core.FlowExecutor;
+import com.yomahub.liteflow.flow.FlowBus;
 import org.quartz.SchedulerException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -98,6 +100,8 @@ public class DeviceServiceImpl implements IDeviceService {
     private IProductAuthorizeService productAuthorizeService;
     @Value("${server.broker.port}")
     private Long brokerPort;
+    @Autowired
+    private FlowExecutor flowExecutor;
 
 
     /**
@@ -367,6 +371,37 @@ public class DeviceServiceImpl implements IDeviceService {
             }
         }
         /* ★★★★★★★★★★★★★★★★★★★★★★  存储数据 - 结束 ★★★★★★★★★★★★★★★★★★★★★★*/
+        
+        // 触发告警检测
+        if (!isShadow) {
+            try {
+                // 构建告警检测数据
+                Map<String, Object> alertData = new HashMap<>();
+                Device device = this.selectDeviceBySerialNumber(input.getDeviceNumber());
+                if (device == null) {
+                    log.warn("设备不存在，无法触发告警检测: deviceNumber={}", input.getDeviceNumber());
+                    return list;
+                }
+                alertData.put("deviceId", device.getDeviceId());
+                alertData.put("deviceNum", input.getDeviceNumber());
+                alertData.put("productId", input.getProductId());
+                
+                // 构建属性数据
+                Map<String, String> propertyData = new HashMap<>();
+                for (ThingsModelSimpleItem item : input.getThingsModelValueRemarkItem()) {
+                    propertyData.put(item.getId(), item.getValue());
+                }
+                alertData.put("propertyData", propertyData);
+                
+                // 执行告警检测链路
+                if (FlowBus.containChain("alertCheckChain")) {
+                    flowExecutor.execute2Resp("alertCheckChain", alertData);
+                }
+            } catch (Exception e) {
+                log.error("告警检测失败: {}", e.getMessage());
+            }
+        }
+        
         return list;
     }
 

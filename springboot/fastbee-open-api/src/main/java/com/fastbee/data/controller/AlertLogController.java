@@ -61,9 +61,7 @@ public class AlertLogController extends BaseController
             deviceId,
             level,
             startTime,
-            endTime,
-            TableSupport.getPageDomain().getPageNum(),
-            TableSupport.getPageDomain().getPageSize()
+            endTime
         ));
     }
 

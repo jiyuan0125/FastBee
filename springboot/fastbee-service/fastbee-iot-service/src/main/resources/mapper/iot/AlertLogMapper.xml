@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fastbee.iot.mapper.AlertLogMapper">
+
+    <resultMap type="com.fastbee.iot.domain.AlertLog" id="AlertLogResult">
+        <result property="alertId"    column="alert_id"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceNum"    column="device_num"    />
+        <result property="ruleId"    column="rule_id"    />
+        <result property="triggerValue"    column="trigger_value"    />
+        <result property="level"    column="level"    />
+        <result property="alertTime"    column="alert_time"    />
+        <result property="confirmStatus"    column="confirm_status"    />
+        <result property="confirmBy"    column="confirm_by"    />
+        <result property="confirmTime"    column="confirm_time"    />
+        <result property="alertMessage"    column="alert_message"    />
+    </resultMap>
+
+    <sql id="selectAlertLogVo">
+        select alert_id, device_id, device_num, rule_id, trigger_value, level, alert_time, confirm_status, confirm_by, confirm_time, alert_message from iot_alert_log
+    </sql>
+
+    <select id="selectAlertLogByAlertId" parameterType="Long" resultMap="AlertLogResult">
+        <include refid="selectAlertLogVo"/>
+        where alert_id = #{alertId}
+    </select>
+
+    <select id="selectAlertLogList" parameterType="com.fastbee.iot.domain.AlertLog" resultMap="AlertLogResult">
+        <include refid="selectAlertLogVo"/>
+        <where>
+            <if test="deviceId != null"> and device_id = #{deviceId}</if>
+            <if test="ruleId != null"> and rule_id = #{ruleId}</if>
+            <if test="level != null and level != ''"> and level = #{level}</if>
+            <if test="confirmStatus != null"> and confirm_status = #{confirmStatus}</if>
+            <if test="params.beginAlertTime != null and params.beginAlertTime != '' and params.endAlertTime != null and params.endAlertTime != ''"> 
+                and alert_time between #{params.beginAlertTime} and #{params.endAlertTime}
+            </if>
+        </where>
+        order by alert_time desc
+    </select>
+
+    <select id="selectAlertLogsByCondition" parameterType="java.util.Map" resultMap="AlertLogResult">
+        <include refid="selectAlertLogVo"/>
+        <where>
+            <if test="deviceId != null"> and device_id = #{deviceId}</if>
+            <if test="level != null and level != ''"> and level = #{level}</if>
+            <if test="startTime != null and endTime != null"> 
+                and alert_time between #{startTime} and #{endTime}
+            </if>
+        </where>
+        order by alert_time desc
+    </select>
+
+    <insert id="insertAlertLog" parameterType="com.fastbee.iot.domain.AlertLog" useGeneratedKeys="true" keyProperty="alertId">
+        insert into iot_alert_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deviceId != null">device_id,</if>
+            <if test="deviceNum != null and deviceNum != ''">device_num,</if>
+            <if test="ruleId != null">rule_id,</if>
+            <if test="triggerValue != null and triggerValue != ''">trigger_value,</if>
+            <if test="level != null and level != ''">level,</if>
+            <if test="alertTime != null">alert_time,</if>
+            <if test="confirmStatus != null">confirm_status,</if>
+            <if test="confirmBy != null and confirmBy != ''">confirm_by,</if>
+            <if test="confirmTime != null">confirm_time,</if>
+            <if test="alertMessage != null and alertMessage != ''">alert_message,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceNum != null and deviceNum != ''">#{deviceNum},</if>
+            <if test="ruleId != null">#{ruleId},</if>
+            <if test="triggerValue != null and triggerValue != ''">#{triggerValue},</if>
+            <if test="level != null and level != ''">#{level},</if>
+            <if test="alertTime != null">#{alertTime},</if>
+            <if test="confirmStatus != null">#{confirmStatus},</if>
+            <if test="confirmBy != null and confirmBy != ''">#{confirmBy},</if>
+            <if test="confirmTime != null">#{confirmTime},</if>
+            <if test="alertMessage != null and alertMessage != ''">#{alertMessage},</if>
+        </trim>
+    </insert>
+
+    <update id="updateAlertLog" parameterType="com.fastbee.iot.domain.AlertLog">
+        update iot_alert_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceNum != null and deviceNum != ''">device_num = #{deviceNum},</if>
+            <if test="ruleId != null">rule_id = #{ruleId},</if>
+            <if test="triggerValue != null and triggerValue != ''">trigger_value = #{triggerValue},</if>
+            <if test="level != null and level != ''">level = #{level},</if>
+            <if test="alertTime != null">alert_time = #{alertTime},</if>
+            <if test="confirmStatus != null">confirm_status = #{confirmStatus},</if>
+            <if test="confirmBy != null and confirmBy != ''">confirm_by = #{confirmBy},</if>
+            <if test="confirmTime != null">confirm_time = #{confirmTime},</if>
+            <if test="alertMessage != null and alertMessage != ''">alert_message = #{alertMessage},</if>
+        </trim>
+        where alert_id = #{alertId}
+    </update>
+
+    <update id="confirmAlertLog" parameterType="java.util.Map">
+        update iot_alert_log
+        set confirm_status = 1,
+            confirm_by = #{confirmBy},
+            confirm_time = #{confirmTime}
+        where alert_id = #{alertId}
+    </update>
+
+    <update id="batchConfirmAlertLog" parameterType="java.util.Map">
+        update iot_alert_log
+        set confirm_status = 1,
+            confirm_by = #{confirmBy},
+            confirm_time = #{confirmTime}
+        where alert_id in
+        <foreach item="alertId" collection="alertIds" open="(" separator="," close=")">
+            #{alertId}
+        </foreach>
+    </update>
+
+    <delete id="deleteAlertLogByAlertId" parameterType="Long">
+        delete from iot_alert_log where alert_id = #{alertId}
+    </delete>
+
+    <delete id="deleteAlertLogByAlertIds" parameterType="String">
+        delete from iot_alert_log where alert_id in
+        <foreach item="alertId" collection="array" open="(" separator="," close=")">
+            #{alertId}
+        </foreach>
+    </delete>
+
+</mapper>
