@@ -221,6 +221,8 @@ public interface FastBeeConstant {
          /**modbus缓存指令*/
          String POLL_MODBUS_KEY = "poll:modbus";
 
+         /**告警规则缓存*/
+         String ALERT_RULE = "alert:rule:";
 
     }
 
